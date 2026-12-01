@@ -5,7 +5,7 @@ from django.db import IntegrityError, transaction
 
 from config.api import Conflicto
 
-from .models import Ejemplar, Libro, Prestamo
+from .models import Ejemplar, Libro, Prestamo, Socio
 
 DIAS_DE_PRESTAMO = 14
 MAXIMO_POR_SOCIO = 3
@@ -17,8 +17,16 @@ def multa(prestamo: Prestamo, hoy: date) -> Decimal:
     return MULTA_DIARIA * max(0, atraso)
 
 
+def _bloquear_socio(nombre: str) -> None:
+    """Retiene la fila de la persona hasta que termine la transacción en curso."""
+    fila, _ = Socio.objects.get_or_create(clave=nombre.casefold())
+    Socio.objects.select_for_update().get(pk=fila.pk)
+
+
 @transaction.atomic
 def prestar(libro: Libro, socio: str, hoy: date) -> Prestamo:
+    # Antes de contar: sin esto, dos pedidos a la vez ven el mismo total y pasan los dos.
+    _bloquear_socio(socio)
     abiertos = Prestamo.objects.filter(socio__iexact=socio, devuelto__isnull=True)
     if abiertos.filter(vence__lt=hoy).exists():
         raise Conflicto("El socio tiene préstamos vencidos.")
