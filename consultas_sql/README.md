@@ -1,19 +1,19 @@
-# 21 · Consultas SQL
+# 21 · SQL queries
 
 ```bash
-python -m consultas_sql.informe                        # todas
+python -m consultas_sql.informe                        # all queries
 python -m consultas_sql.informe 03_clientes_inactivos --corte 2026-05-31
 ```
 
-No necesita Django ni instalar nada: usa `sqlite3` y genera datos ficticios repetibles.
+No Django and nothing to install: it uses `sqlite3` and generates reproducible fictional data.
 
-| Consulta | Pregunta de negocio | Técnica |
+| Query | Business question | Technique |
 |---|---|---|
-| 01 | ¿Cómo viene la facturación? | CTE recursiva, `LAG`, suma acumulada |
-| 02 | ¿Qué se vende más en cada rubro? | `RANK` con `PARTITION BY` |
-| 03 | ¿Quién dejó de comprar? | `HAVING`, fechas, parámetros |
-| 04 | ¿Los clientes vuelven? | Cohortes, `FIRST_VALUE` |
-| 05 | ¿De quiénes depende el negocio? | Análisis ABC con ventanas |
+| 01 | How is revenue trending? | Recursive CTE, `LAG`, running total |
+| 02 | What sells best in each category? | `RANK` with `PARTITION BY` |
+| 03 | Who stopped buying? | `HAVING`, dates, parameters |
+| 04 | Do customers come back? | Cohorts, `FIRST_VALUE` |
+| 05 | Which customers does the business depend on? | ABC analysis with window functions |
 
-En la retención, un mes sin ningún cliente activo no genera fila.
-Cada consulta tiene una prueba con pocos datos y resultado calculado a mano.
+In the retention query, a month with no active customers produces no row.
+Each query has a test with a small dataset and a hand-calculated result.

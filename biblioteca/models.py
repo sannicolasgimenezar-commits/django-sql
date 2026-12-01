@@ -25,6 +25,16 @@ class Ejemplar(models.Model):
         return self.codigo
 
 
+class Socio(models.Model):
+    """Una fila por persona: se bloquea para que sus préstamos se procesen de a uno."""
+
+    # Nombre sin distinguir mayúsculas. casefold() puede alargar el texto, de ahí el margen.
+    clave = models.CharField(max_length=360, unique=True)
+
+    def __str__(self):
+        return self.clave
+
+
 class Prestamo(models.Model):
     ejemplar = models.ForeignKey(Ejemplar, on_delete=models.PROTECT, related_name="prestamos")
     socio = models.CharField(max_length=120)

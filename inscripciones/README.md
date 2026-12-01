@@ -1,13 +1,13 @@
-# 18 · Inscripciones con lista de espera
+# 18 · Enrollment with a waiting list
 
-| Método y ruta | Acceso |
+| Method and path | Access |
 |---|---|
-| `GET /api/cursos/` | público |
-| `POST /api/cursos/<id>/inscribir/` `{email}` | personal |
-| `POST /api/cursos/<id>/baja/` `{email}` | personal |
+| `GET /api/cursos/` | public |
+| `POST /api/cursos/<id>/inscribir/` `{email}` | staff |
+| `POST /api/cursos/<id>/baja/` `{email}` | staff |
 
-**El problema:** dos pedidos simultáneos por el último lugar pueden leer "hay cupo" a la vez.
+**The problem:** two simultaneous requests for the last seat can both read "seats available".
 
-**La solución:** cada operación abre una transacción y bloquea la fila del curso (`select_for_update`). La prueba lanza 12 inscripciones en 8 hilos sobre un cupo de 3; al quitar el bloqueo, falla.
+**The solution:** each operation opens a transaction and locks the course row (`select_for_update`). The test runs 12 enrollments across 8 threads against a capacity of 3; it fails if the lock is removed.
 
-La baja de una inscripción confirmada promueve a la primera persona en espera.
+When a confirmed enrollment is cancelled, the first person on the waiting list is promoted.

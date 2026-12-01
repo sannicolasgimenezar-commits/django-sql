@@ -1,8 +1,10 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from decimal import Decimal
+from threading import Barrier
 
 import pytest
-from django.db import IntegrityError
+from django.db import IntegrityError, connection, connections
 from django.test import Client
 
 from biblioteca import servicios
@@ -91,3 +93,28 @@ def test_api_completa(personal, enviar):
     assert personal.post(ruta, "{mal", content_type="application/json").status_code == 400
     assert enviar(personal, "/api/biblioteca/libros/999/prestar/", {"socio": "A"}).status_code == 404
     assert personal.delete("/api/biblioteca/libros/").status_code == 405
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.skipif("sqlite" in connection.settings_dict["ENGINE"], reason="requiere bloqueo de filas (PostgreSQL)")
+def test_pedidos_simultaneos_no_superan_el_tope():
+    # Varias rondas: una condición de carrera puede no aparecer al primer intento.
+    for ronda in range(5):
+        libros = [libro(ronda * 10 + n) for n in range(1, 9)]
+        largada = Barrier(len(libros))
+
+        def intentar(n, b, socio=f"Socia {ronda}", largada=largada):
+            try:
+                largada.wait(timeout=10)
+                # Mayúsculas distintas: sigue siendo la misma persona.
+                servicios.prestar(b, socio.upper() if n % 2 else socio, HOY)
+                return "prestado"
+            except Conflicto:
+                return "rechazado"
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(len(libros)) as hilos:
+            resultados = list(hilos.map(intentar, range(len(libros)), libros))
+        assert resultados.count("prestado") == servicios.MAXIMO_POR_SOCIO
+        assert Prestamo.objects.filter(socio__iexact=f"Socia {ronda}").count() == servicios.MAXIMO_POR_SOCIO
