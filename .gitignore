@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+datos.sqlite3
+node_modules/
+dist/
+.env
+e2e.sqlite3

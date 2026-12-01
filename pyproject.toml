@@ -1,0 +1,18 @@
+[project]
+name = "django-sql"
+version = "1.0.0"
+description = "Proyectos backend con Django y SQL"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["."]
+testpaths = ["pruebas"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["*/migrations", "inventario/node_modules", "inventario/dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "DJ"]
