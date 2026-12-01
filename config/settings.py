@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "biblioteca",
     "inscripciones",
+    "inventario",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
