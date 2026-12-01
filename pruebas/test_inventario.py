@@ -12,8 +12,9 @@ def crear(personal, enviar, sku="a-1"):
 
 
 def test_alta_y_sku_unico(personal, enviar):
-    assert crear(personal, enviar).json() == {"id": 1, "sku": "A-1", "nombre": "Azúcar", "minimo": 2, "stock": 0,
-                                              "bajo": True}
+    creado = crear(personal, enviar).json()
+    assert creado.pop("id") == Articulo.objects.get().id
+    assert creado == {"sku": "A-1", "nombre": "Azúcar", "minimo": 2, "stock": 0, "bajo": True}
     assert crear(personal, enviar, "A-1").status_code == 400
     assert enviar(personal, BASE, {"sku": "b", "nombre": "x", "minimo": -1}).status_code == 400
 
