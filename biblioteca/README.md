@@ -1,15 +1,18 @@
-# 17 · Biblioteca
+# 17 · Library
 
-| Método y ruta | Acceso | Respuesta |
+| Method and path | Access | Description |
 |---|---|---|
-| `GET /api/biblioteca/libros/?q=&pagina=` | público | libros con ejemplares disponibles |
-| `POST /api/biblioteca/libros/` | personal | `{titulo, autor, isbn}` |
-| `POST /api/biblioteca/libros/<id>/prestar/` | personal | `{socio}` |
-| `POST /api/biblioteca/prestamos/<id>/devolver/` | personal | préstamo con su multa |
-| `GET /api/biblioteca/prestamos/vencidos/` | personal | lista de atrasos |
+| `GET /api/biblioteca/libros/?q=&pagina=` | public | books with available copies |
+| `POST /api/biblioteca/libros/` | staff | create a book: `{titulo, autor, isbn}` |
+| `POST /api/biblioteca/libros/<id>/prestar/` | staff | lend a copy: `{socio}` |
+| `POST /api/biblioteca/prestamos/<id>/devolver/` | staff | return a loan, including its late fee |
+| `GET /api/biblioteca/prestamos/vencidos/` | staff | overdue loans |
 
-**Reglas:** 14 días de préstamo, hasta 3 abiertos por socio, sin préstamos nuevos con atrasos.
+**Rules:** 14-day loans, at most 3 open loans per member, no new loans while one is overdue.
 
-**Decisión:** que un ejemplar no se preste dos veces lo garantiza un índice único parcial en la base, no solo el código.
+**Design decisions**
 
-**Límite conocido:** el socio es un nombre. El tope de 3 préstamos puede superarse con pedidos simultáneos; resolverlo requiere un modelo `Socio` cuya fila se pueda bloquear.
+- A partial unique index guarantees that a copy cannot be on loan twice, independently of the application code.
+- Concurrent requests for the same member are serialized: each loan locks that member's row (`select_for_update`) before counting open loans. A PostgreSQL test sends 8 simultaneous requests and checks that exactly 3 succeed.
+
+**Known limitation:** members are identified by name (case-insensitive), so two people with the same name share a limit. A real system would link loans to a member record with its own identifier.

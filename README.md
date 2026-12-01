@@ -1,44 +1,44 @@
-# Django y SQL
+# Django & SQL
 
-[![Pruebas](https://github.com/sannicolasgimenezar-commits/django-sql/actions/workflows/pruebas.yml/badge.svg)](https://github.com/sannicolasgimenezar-commits/django-sql/actions/workflows/pruebas.yml)
+[![Tests](https://github.com/sannicolasgimenezar-commits/django-sql/actions/workflows/pruebas.yml/badge.svg)](https://github.com/sannicolasgimenezar-commits/django-sql/actions/workflows/pruebas.yml)
 
-Cinco proyectos de backend con Django 6, sin librerías de API: validación, permisos y reglas de negocio a la vista.
+Five backend projects built with Django 6 and no API libraries, so validation, permissions and business rules are all visible. Code, API messages and the user interface are in Spanish.
 
-| Proyecto | Qué resuelve | Qué muestra |
+| Project | What it does | What it shows |
 |---|---|---|
-| [17 Biblioteca](biblioteca/) | Préstamos, devoluciones y multas | Restricciones en la base, API paginada sin consultas N+1, admin |
-| [18 Inscripciones](inscripciones/) | Cupos y lista de espera | Transacciones y bloqueo de filas, prueba de concurrencia en PostgreSQL |
-| [19 Inventario](inventario/) | Stock por movimientos, con interfaz React | Full stack, CSRF y sesiones, prueba en navegador real |
-| [20 Enlaces](enlaces/) | Acortador con estadísticas | Validación de destinos, contadores con `F()`, sin guardar datos de visitantes |
-| [21 Consultas SQL](consultas_sql/) | Análisis de ventas | CTE recursivas, funciones de ventana, cohortes y análisis ABC |
+| [17 Library](biblioteca/) | Loans, returns and late fees | Database constraints, row locking, paginated API without N+1 queries, admin |
+| [18 Enrollment](inscripciones/) | Course capacity and waiting list | Transactions and row locking, PostgreSQL concurrency test |
+| [19 Inventory](inventario/) | Stock tracked as movements, with a React UI | Full stack, CSRF and sessions, real browser test |
+| [20 Links](enlaces/) | URL shortener with statistics | Destination validation, counters with `F()`, no visitor data stored |
+| [21 SQL queries](consultas_sql/) | Sales analysis | Recursive CTEs, window functions, cohorts and ABC analysis |
 
-## Ponerlo en marcha
+## Getting started
 
-Requiere Python 3.12 o superior.
+Requires Python 3.12 or later.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # en Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-export DJANGO_DEBUG=1                                # en PowerShell: $env:DJANGO_DEBUG="1"
+export DJANGO_DEBUG=1                                # PowerShell: $env:DJANGO_DEBUG="1"
 python manage.py migrate
-python manage.py datos_demo
+python manage.py datos_demo                          # sample data
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Administración en `http://127.0.0.1:8000/admin/`.
+Admin site: `http://127.0.0.1:8000/admin/`.
 
-Las API leen sin sesión (salvo datos personales y estadísticas) y escriben solo con un usuario del personal, con protección CSRF.
+Reading the APIs needs no session (except personal data and statistics). Writing requires a staff user and is CSRF protected.
 
-## Pruebas
+## Tests
 
 ```bash
-pytest          # con SQLite
+pytest          # SQLite
 ruff check .
 ```
 
-La prueba de concurrencia se omite en SQLite, que no bloquea filas. Para correrla, definir `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_HOST`. La integración continua la ejecuta sobre PostgreSQL 16.
+Concurrency tests are skipped on SQLite, which does not lock rows. To run them, set `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_HOST`. Continuous integration runs them on PostgreSQL 16.
 
-## Alcance
+## Scope
 
-Es un proyecto de demostración: no está desplegado. Para producción faltaría servir archivos estáticos, HTTPS, límite de intentos de acceso y copias de seguridad.
+This is a demo project and is not deployed. Production use would still need static file serving, HTTPS, login rate limiting and backups.

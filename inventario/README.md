@@ -1,18 +1,18 @@
-# 19 · Inventario (Django + React)
+# 19 · Inventory (Django + React)
 
-El stock no se guarda como un número editable: es la suma de los movimientos, así queda quién cambió qué y cuándo. Una salida que dejaría stock negativo se rechaza dentro de una transacción.
+Stock is not stored as an editable number: it is the sum of all movements, so there is a record of who changed what and when. An outgoing movement that would make stock negative is rejected inside a transaction.
 
 ```bash
 cd inventario/web
 npm ci
-npm run build        # genera inventario/dist
+npm run build        # outputs inventario/dist
 cd ../..
-python manage.py runserver   # abrir http://127.0.0.1:8000/inventario/
+python manage.py runserver   # open http://127.0.0.1:8000/inventario/
 ```
 
-Con `DJANGO_DEBUG=1`, Django sirve la interfaz compilada. Para desarrollar con recarga automática: `npm run dev` en una terminal y `runserver` en otra.
+With `DJANGO_DEBUG=1`, Django serves the built interface. For development with hot reload, run `npm run dev` in one terminal and `runserver` in another.
 
-Prueba de punta a punta (crea una base temporal y un usuario con clave aleatoria):
+End-to-end test (creates a temporary database and a user with a random password), from `inventario/web`:
 
 ```bash
 npx playwright install chromium
