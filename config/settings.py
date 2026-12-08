@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "inscripciones",
     "enlaces",
     "monitoreo",
+    "conduit",
     "inventario",
 ]
 MIDDLEWARE = [

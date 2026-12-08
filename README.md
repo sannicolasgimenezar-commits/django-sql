@@ -12,6 +12,7 @@ Cinco proyectos de backend con Django 6, sin librerías de API: validación, per
 | [20 Enlaces](enlaces/) | Acortador con estadísticas | Validación de destinos, contadores con `F()`, sin guardar datos de visitantes |
 | [21 Consultas SQL](consultas_sql/) | Análisis de ventas | CTE recursivas, funciones de ventana, cohortes y análisis ABC |
 | [22 Monitor](monitoreo/) | Disponibilidad y página de estado | Defensa contra SSRF, incidentes con restricción en la base, consultas constantes |
+| [23 API Conduit](conduit/) | Blog con cuentas, favoritos y feed | JWT HS256 hecho a mano, permisos por recurso, consultas constantes |
 
 ## Ponerlo en marcha
 

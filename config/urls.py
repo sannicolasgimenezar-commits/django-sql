@@ -10,6 +10,7 @@ urlpatterns = [
     path("api/cursos/", include("inscripciones.urls")),
     path("api/enlaces/", include("enlaces.urls")),
     path("inventario/", include("inventario.urls")),
+    path("api/conduit/", include("conduit.urls")),
     path("api/monitoreo/", include("monitoreo.urls")),
     path("estado/", pagina_de_estado, name="estado"),
     path("e/<slug:codigo>", redirigir, name="redirigir"),
