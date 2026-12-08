@@ -131,6 +131,7 @@ def test_disponibilidad_y_consultas_constantes(django_assert_num_queries):
             Chequeo.objects.create(sitio=sitio, momento=ahora - timedelta(hours=horas), ok=ok, ms=100 if ok else None)
     with django_assert_num_queries(1):
         filas = servicios.estado_general(ahora)
+    assert [f["nombre"] for f in filas] == [f"Sitio {n}" for n in range(5)]
     assert filas[0] == {"nombre": "Sitio 0", "estado": "operativo",
                         "disponibilidad_24h": 75.0, "disponibilidad_30d": 80.0, "ms_medio": 100}
 
