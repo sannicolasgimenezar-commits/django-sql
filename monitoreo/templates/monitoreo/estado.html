@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="60">
+  <title>Estado de los servicios</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #f4f6f4; color: #1b2a22; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; padding: 24px 16px 48px; }
+    h1 { font-size: 1.6rem; margin: 0 0 16px; }
+    .resumen { padding: 16px; border-radius: 8px; font-weight: 700; border: 2px solid; }
+    .resumen.bien { background: #e3f4e8; border-color: #1f7a3d; color: #14532d; }
+    .resumen.mal { background: #fdebe8; border-color: #b3261e; color: #7f1d1d; }
+    ul { list-style: none; padding: 0; margin: 24px 0; }
+    li.sitio { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 0; border-top: 1px solid #cfd8d2; }
+    .estado { font-weight: 700; }
+    .estado::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: currentColor; }
+    .operativo { color: #1f7a3d; } .caido { color: #b3261e; } .con_fallas { color: #9a5b00; } .sin_datos { color: #5b6b62; }
+    .datos { grid-column: 1 / -1; color: #4a5a51; font-size: .9rem; }
+    h2 { font-size: 1.15rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: 8px 6px; border-top: 1px solid #cfd8d2; }
+    p.vacio { color: #4a5a51; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Estado de los servicios</h1>
+  {% if not hay_sitios %}
+    <p class="vacio">Todavía no hay sitios monitoreados. Se agregan desde el panel de administración.</p>
+  {% else %}
+    <p class="resumen {% if todo_bien %}bien{% else %}mal{% endif %}" role="status">
+      {% if todo_bien %}Todos los servicios funcionan.{% else %}Hay servicios con problemas.{% endif %}
+    </p>
+    <ul>
+      {% for s in sitios %}
+        <li class="sitio">
+          <span>{{ s.nombre }}</span>
+          <span class="estado {{ s.estado }}">{{ s.etiqueta }}</span>
+          <span class="datos">
+            {% if s.disponibilidad_24h is not None %}Últimas 24 h: {{ s.disponibilidad_24h }} %{% else %}Sin datos de las últimas 24 h{% endif %}
+            · {% if s.disponibilidad_30d is not None %}30 días: {{ s.disponibilidad_30d }} %{% else %}sin datos de 30 días{% endif %}
+            {% if s.ms_medio is not None %}· respuesta media: {{ s.ms_medio }} ms{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+    <h2>Incidentes de los últimos 30 días</h2>
+    {% if incidentes %}
+      <table>
+        <thead><tr><th>Servicio</th><th>Desde</th><th>Hasta</th><th>Motivo</th></tr></thead>
+        <tbody>
+          {% for i in incidentes %}
+            <tr>
+              <td>{{ i.sitio.nombre }}</td>
+              <td>{{ i.desde|date:"d/m/Y H:i" }}</td>
+              <td>{% if i.hasta %}{{ i.hasta|date:"d/m/Y H:i" }}{% else %}Sigue abierto{% endif %}</td>
+              <td>{{ i.motivo|default:"-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vacio">No hubo incidentes.</p>
+    {% endif %}
+  {% endif %}
+  <p class="vacio">Actualizado a las {{ ahora|date:"H:i:s" }}. La página se recarga sola cada minuto.</p>
+</main>
+</body>
+</html>

@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "biblioteca",
     "inscripciones",
     "enlaces",
+    "monitoreo",
     "inventario",
 ]
 MIDDLEWARE = [
@@ -69,4 +70,6 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "inventario" / "dist"] if (BASE_DIR / "inventario" / "dist").exists() else []
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/admin/login/"
+# Permitir monitorear direcciones privadas (por ejemplo, servicios dentro de tu propia red).
+MONITOREO_PERMITIR_PRIVADAS = os.environ.get("MONITOREO_PERMITIR_PRIVADAS") == "1"
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
