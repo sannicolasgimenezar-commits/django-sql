@@ -121,7 +121,7 @@ def estado_general(ahora) -> list[dict]:
         total_mes=Count("chequeos", filter=Q(chequeos__momento__gte=mes)),
         buenos_mes=Count("chequeos", filter=Q(chequeos__momento__gte=mes, chequeos__ok=True)),
         ms_medio=Avg("chequeos__ms", filter=Q(chequeos__momento__gte=dia, chequeos__ok=True)),
-    .order_by("nombre", "id")  # con agregados, Django ignora el orden del modelo
+    ).order_by("nombre", "id")  # con agregados, Django ignora el orden del modelo
 
     def porcentaje(buenos, total):
         return round(100 * buenos / total, 2) if total else None
